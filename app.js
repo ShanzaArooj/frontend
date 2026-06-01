@@ -1,7 +1,7 @@
 // ======================= HELPERS =======================
 const API = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
   ? "http://localhost:5000"
-  : "https://backend-xi-seven-63.vercel.app";
+  : "https://api-aliyahya.vercel.app";
 function getToken() { return localStorage.getItem("token"); }
 function authHeaders() { return { "Content-Type": "application/json", "Authorization": "Bearer " + getToken() }; }
 async function apiGet(p) { const r = await fetch(API + p, { headers: authHeaders() }); const d = await r.json(); if (!r.ok) throw new Error(d.error || "Request failed"); return d; }
