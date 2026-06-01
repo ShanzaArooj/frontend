@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Properties</title>
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.1/dist/ethers.umd.min.js"></script>
+
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="style.css">
+
+  <!-- SweetAlert -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <!-- DataTables CSS -->
+
+<link
+  rel="stylesheet"
+  href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css"
+/>
+
+<!-- jQuery -->
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+<!-- DataTables JS -->
+
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+<!-- XLSX -->
+
+<script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+
+<!-- jsPDF -->
+
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+
+<!-- AutoTable -->
+
+<script src="https://cdn.jsdelivr.net/npm/jspdf-autotable"></script>
+
+</head>
+
+<body>
+
+<div class="dashboard">
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+
+    <h2 class="logo">Land Registry</h2>
+
+    <ul>
+
+      <li>
+        <a href="dashboard.html">
+          <i class="bi bi-grid"></i>
+          Dashboard
+        </a>
+      </li>
+
+      <li>
+        <a href="properties.html">
+          <i class="bi bi-building"></i>
+          Properties
+        </a>
+      </li>
+
+      <li>
+        <a href="transfers.html">
+          <i class="bi bi-arrow-left-right"></i>
+          Transfers
+        </a>
+      </li>
+
+      <li>
+        <a href="complaints.html">
+          <i class="bi bi-file-earmark-text"></i>
+          Complaints
+        </a>
+      </li>
+
+      <li>
+        <a href="registrar.html">
+          <i class="bi bi-person-badge"></i>
+          Registrar
+        </a>
+      </li>
+
+      <li>
+        <a href="#" id="logoutBtn">
+          <i class="bi bi-box-arrow-right"></i>
+          Logout
+        </a>
+      </li>
+
+    </ul>
+
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+
+    <div class="topbar">
+
+      <h3>Properties Management</h3>
+      <div class="d-flex gap-2 align-items-center">
+        <button
+          class="btn btn-primary"
+          id="connectWallet"
+        >
+          Connect Wallet
+        </button>
+        <button
+          class="btn btn-dark"
+          id="themeToggle"
+        >
+          Dark Mode
+        </button>
+      </div>
+
+      <div class="d-flex gap-3 align-items-center">
+        <div class="user-box">
+          Welcome,
+          <span id="loggedUser"></span>
+        </div>
+        <span id="adminBadge" class="badge bg-primary d-none">Admin</span>
+      </div>
+
+    </div>
+
+    <!-- Property Form -->
+    <div class="table-section mt-4">
+
+      <h4 class="mb-4">Add Property</h4>
+
+      <form id="propertyForm">
+
+        <div class="row">
+
+          <div class="col-md-6 mb-3">
+
+            <label class="form-label">Property ID</label>
+
+            <input
+              type="text"
+              class="form-control"
+              id="propertyId"
+              placeholder="Enter Property ID"
+            >
+
+          </div>
+
+          <div class="col-md-6 mb-3">
+
+            <label class="form-label">Owner Name</label>
+
+            <input
+              type="text"
+              class="form-control"
+              id="ownerName"
+              placeholder="Enter Owner Name"
+            >
+
+          </div>
+
+          <div class="col-md-6 mb-3">
+
+            <label class="form-label">Location</label>
+
+            <input
+              type="text"
+              class="form-control"
+              id="location"
+              placeholder="Enter Location"
+            >
+
+          </div>
+
+          <div class="col-md-6 mb-3">
+
+            <label class="form-label">Area</label>
+
+            <input
+              type="text"
+              class="form-control"
+              id="area"
+              placeholder="Enter Area"
+            >
+
+          </div>
+
+        </div>
+        <div class="col-md-6 mb-3">
+  <label class="form-label">Property Status</label>
+  <input type="text" class="form-control" value="Pending" disabled />
+  <small class="text-muted">Properties are approved by admin after upload.</small>
+</div>
+
+<div class="col-md-6 mb-3">
+
+  <label class="form-label">Upload Document</label>
+
+  <input
+    type="file"
+    class="form-control"
+    id="documentFile"
+    accept=".pdf,.jpg,.png"
+  >
+
+</div>
+
+        <button class="btn btn-primary">
+          Add Property
+        </button>
+
+      </form>
+
+    </div>
+
+    <!-- Property Table -->
+    <div class="table-section mt-4">
+
+      <h4 class="mb-4">All Properties</h4>
+      <input
+  type="text"
+  class="form-control mb-4"
+  id="searchInput"
+  placeholder="Search Property..."
+>
+
+      <table
+  id="propertyTable"
+  class="table table-bordered table-hover"
+>
+<div class="mb-3 d-flex gap-2">
+
+  <button
+    class="btn btn-success"
+    onclick="exportExcel()"
+  >
+    Export Excel
+  </button>
+
+  <button
+    class="btn btn-danger"
+    onclick="exportPDF()"
+  >
+    Export PDF
+  </button>
+
+  <button
+    class="btn btn-dark"
+    onclick="printReport()"
+  >
+    Print
+  </button>
+
+</div>
+        <thead>
+
+          <tr>
+            <th>#</th>
+            <th>Property ID</th>
+            <th>Owner</th>
+            <th>Location</th>
+            <th>Area</th>
+            <th>Status</th>
+            <th>Document</th>
+            <th>Action</th>
+          </tr>
+
+        </thead>
+
+        <tbody id="propertyTableBody">
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- PROPERTY DETAILS MODAL -->
+
+<div
+  class="modal fade"
+  id="propertyModal"
+  tabindex="-1"
+>
+
+  <div class="modal-dialog">
+
+    <div class="modal-content">
+
+      <div class="modal-header">
+
+        <h5 class="modal-title">
+          Property Details
+        </h5>
+
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+        ></button>
+
+      </div>
+
+      <div class="modal-body">
+
+        <p>
+          <strong>Property ID:</strong>
+          <span id="modalPropertyId"></span>
+        </p>
+
+        <p>
+          <strong>Owner Name:</strong>
+          <span id="modalOwner"></span>
+        </p>
+
+        <p>
+          <strong>Location:</strong>
+          <span id="modalLocation"></span>
+        </p>
+
+        <p>
+          <strong>Area:</strong>
+          <span id="modalArea"></span>
+        </p>
+
+        <p>
+          <strong>Status:</strong>
+          <span id="modalStatus"></span>
+        </p>
+
+        <div class="mb-3">
+          <strong>Document:</strong>
+          <div id="modalDocumentContainer" class="mt-2 text-center" style="max-height: 250px; overflow: hidden; border: 1px solid #ddd; border-radius: 8px; padding: 5px; display: none;">
+            <img id="modalDocumentImg" src="" alt="Property Document" style="max-height: 240px; max-width: 100%; object-fit: contain;">
+          </div>
+          <div id="modalDocumentFallback" class="mt-1">
+            <a id="modalDocument" target="_blank" class="btn btn-sm btn-outline-primary mt-1">Open Document Link</a>
+          </div>
+        </div>
+
+        <p>
+          <strong>Owner Wallet:</strong>
+          <span id="modalOwnerWallet">Not available</span>
+        </p>
+
+        <p>
+          <strong>On-Chain Verified:</strong>
+          <span id="modalVerifiedOnChain">No</span>
+        </p>
+
+        <p>
+          <strong>Certificate:</strong>
+          <span id="modalCertificate">No certificate issued yet.</span>
+        </p>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+<script src="app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

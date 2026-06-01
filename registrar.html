@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Registrar Portal</title>
+
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="style.css">
+
+  <!-- SweetAlert -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <!-- Ethers.js -->
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.1/dist/ethers.umd.min.js"></script>
+</head>
+
+<body>
+
+<div class="dashboard">
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+
+    <h2 class="logo">Land Registry</h2>
+
+    <ul>
+
+      <li>
+        <a href="dashboard.html">
+          <i class="bi bi-grid"></i>
+          Dashboard
+        </a>
+      </li>
+
+      <li>
+        <a href="properties.html">
+          <i class="bi bi-building"></i>
+          Properties
+        </a>
+      </li>
+
+      <li>
+        <a href="transfers.html">
+          <i class="bi bi-arrow-left-right"></i>
+          Transfers
+        </a>
+      </li>
+
+      <li>
+        <a href="complaints.html">
+          <i class="bi bi-file-earmark-text"></i>
+          Complaints
+        </a>
+      </li>
+
+      <li>
+        <a href="registrar.html" class="active">
+          <i class="bi bi-person-badge"></i>
+          Registrar
+        </a>
+      </li>
+
+      <li>
+        <a href="#" id="logoutBtn">
+          <i class="bi bi-box-arrow-right"></i>
+          Logout
+        </a>
+      </li>
+
+    </ul>
+
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+
+    <div class="topbar">
+
+      <h3>Registrar Portal</h3>
+      <div class="d-flex gap-2 align-items-center">
+        <button
+          class="btn btn-primary"
+          id="connectWallet"
+        >
+          Connect Wallet
+        </button>
+        <button
+          class="btn btn-dark"
+          id="themeToggle"
+        >
+          Dark Mode
+        </button>
+      </div>
+      <div class="d-flex gap-3 align-items-center">
+        <div class="user-box">
+          Welcome,
+          <span id="loggedUser"></span>
+        </div>
+        <span id="adminBadge" class="badge bg-primary d-none">Admin</span>
+      </div>
+
+    </div>
+
+    <!-- REGISTRAR APPLICATION SECTION -->
+    <div class="table-section mt-4">
+
+      <h4 class="mb-4">
+        <i class="bi bi-person-plus"></i> Register as Registrar
+      </h4>
+
+      <form id="registrarForm" novalidate>
+
+        <div class="row">
+
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Full Name</label>
+            <input
+              type="text"
+              class="form-control"
+              id="registrarName"
+              placeholder="Enter Full Name"
+              required
+            >
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Email Address</label>
+            <input
+              type="email"
+              class="form-control"
+              id="registrarEmail"
+              placeholder="Enter Email"
+              required
+            >
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label class="form-label">License Number</label>
+            <input
+              type="text"
+              class="form-control"
+              id="registrarLicense"
+              placeholder="Enter License Number"
+              required
+            >
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Organization</label>
+            <input
+              type="text"
+              class="form-control"
+              id="registrarOrg"
+              placeholder="Enter Organization Name"
+              required
+            >
+          </div>
+
+          <div class="col-md-12 mb-3">
+            <label class="form-label">Address</label>
+            <textarea
+              class="form-control"
+              rows="3"
+              id="registrarAddress"
+              placeholder="Enter Full Address"
+              required
+            ></textarea>
+          </div>
+
+        </div>
+
+        <div class="alert alert-info">
+          <i class="bi bi-info-circle"></i>
+          <strong>Note:</strong> Your application will be reviewed by admin. You will receive a confirmation ID after submission.
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+          <i class="bi bi-send"></i> Submit Application
+        </button>
+
+      </form>
+
+    </div>
+
+    <!-- REGISTRAR APPLICATION STATUS -->
+    <div class="table-section mt-4">
+
+      <h4 class="mb-4">
+        <i class="bi bi-clock-history"></i> My Applications
+      </h4>
+
+      <div id="registrarStatusContainer">
+        <p class="text-muted">No applications yet. Submit your application above to get started.</p>
+      </div>
+
+    </div>
+
+    <!-- ADMIN: REGISTRAR REQUESTS (Only visible to admin) -->
+    <div class="table-section mt-4" id="adminRegistrarSection" style="display: none;">
+
+      <h4 class="mb-4">
+        <i class="bi bi-clipboard-check"></i> Registrar Applications (Admin)
+      </h4>
+
+      <ul class="nav nav-tabs mb-3" role="tablist">
+        <li class="nav-item" role="presentation">
+          <button class="nav-link active" id="pendingTab" data-bs-toggle="tab" data-bs-target="#pendingRegistrars" type="button" role="tab">
+            Pending
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="approvedTab" data-bs-toggle="tab" data-bs-target="#approvedRegistrars" type="button" role="tab">
+            Approved
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="rejectedTab" data-bs-toggle="tab" data-bs-target="#rejectedRegistrars" type="button" role="tab">
+            Rejected
+          </button>
+        </li>
+      </ul>
+
+      <div class="tab-content">
+
+        <div class="tab-pane fade show active" id="pendingRegistrars" role="tabpanel">
+          <table class="table table-bordered table-hover">
+            <thead>
+              <tr>
+                <th>Request ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>License</th>
+                <th>Organization</th>
+                <th>Date</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="pendingRegistrarsBody">
+            </tbody>
+          </table>
+        </div>
+
+        <div class="tab-pane fade" id="approvedRegistrars" role="tabpanel">
+          <table class="table table-bordered table-hover">
+            <thead>
+              <tr>
+                <th>Request ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>License</th>
+                <th>Organization</th>
+                <th>Approved Date</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="approvedRegistrarsBody">
+            </tbody>
+          </table>
+        </div>
+
+        <div class="tab-pane fade" id="rejectedRegistrars" role="tabpanel">
+          <table class="table table-bordered table-hover">
+            <thead>
+              <tr>
+                <th>Request ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>License</th>
+                <th>Organization</th>
+                <th>Rejected Date</th>
+                <th>Reason</th>
+              </tr>
+            </thead>
+            <tbody id="rejectedRegistrarsBody">
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- ADMIN: REGISTRAR PROPERTIES -->
+    <div class="table-section mt-4" id="adminPropertiesSection" style="display: none;">
+
+      <h4 class="mb-4">
+        <i class="bi bi-house-check"></i> Registrar Properties
+      </h4>
+
+      <div class="mb-3">
+        <label class="form-label">Filter by Registrar:</label>
+        <select class="form-select" id="registrarPropertyFilter">
+          <option value="">All Registrars</option>
+        </select>
+      </div>
+
+      <table class="table table-bordered table-hover">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Property ID</th>
+            <th>Owner</th>
+            <th>Location</th>
+            <th>Registered By</th>
+            <th>Status</th>
+            <th>Date</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="registrarPropertiesBody">
+        </tbody>
+      </table>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- REGISTRAR DETAILS MODAL -->
+<div class="modal fade" id="registrarModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Registrar Application Details</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p><strong>Request ID:</strong> <span id="modalRequestId"></span></p>
+        <p><strong>Name:</strong> <span id="modalName"></span></p>
+        <p><strong>Email:</strong> <span id="modalEmail"></span></p>
+        <p><strong>License:</strong> <span id="modalLicense"></span></p>
+        <p><strong>Organization:</strong> <span id="modalOrg"></span></p>
+        <p><strong>Address:</strong> <span id="modalAddress"></span></p>
+        <p><strong>Status:</strong> <span id="modalStatus"></span></p>
+        <p><strong>Date:</strong> <span id="modalDate"></span></p>
+      </div>
+      <div class="modal-footer" id="registrarModalActions">
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+
+</html>

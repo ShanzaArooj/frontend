@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Blockchain Land Registry</title>
+
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="style.css"/>
+
+  <!-- SweetAlert -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="login-box">
+
+    <div class="text-center mb-4">
+      <h1 class="title">Land Registry System</h1>
+      <p class="subtitle">Blockchain Based Property Management</p>
+    </div>
+
+    <form id="loginForm">
+
+      <!-- Role -->
+      <div class="mb-3">
+        <label class="form-label">Select Role</label>
+
+        <select class="form-select" id="role">
+          <option value="">Choose Role</option>
+          <option value="admin">Admin</option>
+          <option value="registrar">Registrar</option>
+          <option value="owner">Owner</option>
+        </select>
+      </div>
+
+      <!-- Email -->
+      <div class="mb-3">
+        <label class="form-label">Email Address</label>
+
+        <input
+          type="email"
+          class="form-control"
+          id="email"
+          placeholder="Enter email address"
+          required
+        />
+      </div>
+
+      <!-- Password -->
+      <div class="mb-4">
+        <label class="form-label">Password</label>
+
+        <input
+          type="password"
+          class="form-control"
+          id="password"
+          placeholder="Enter password"
+          required
+        />
+        <div class="form-text text-muted">Admin login: admin@landregistry.gov / admin123</div>
+      </div>
+
+      <!-- Button -->
+      <button type="submit" class="btn login-btn w-100 mb-3">
+        Login
+      </button>
+
+      <div class="d-flex justify-content-between">
+        <a href="forgot-password.html" class="text-secondary text-decoration-none small">Forgot Password?</a>
+        <a href="signup.html" class="text-primary text-decoration-none small fw-bold">Sign Up</a>
+      </div>
+
+    </form>
+
+  </div>
+
+</div>
+
+<script src="app.js"></script>
+
+</body>
+</html>
